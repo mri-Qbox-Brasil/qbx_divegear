@@ -63,18 +63,32 @@ local function attachGear()
     lib.requestModel(`p_s_scuba_tank_s`)
 
     currentGear.tank = CreateObject(`p_s_scuba_tank_s`, 1.0, 1.0, 1.0, true, true, false)
+    SetEntityCollision(currentGear.tank, false, false) --- Disable collision for the tank so it doesn't block bullets
     AttachEntityToEntity(
         currentGear.tank, cache.ped, GetPedBoneIndex(cache.ped, 24818),
         -0.25, -0.25, 0.0, 180.0, 90.0, 0.0,
         true, true, false, false, 2, true
     )
 
+<<<<<<< fork
     currentGear.mask = CreateObject(`p_d_scuba_mask_s`, 1.0, 1.0, 1.0, true, true, false)
     AttachEntityToEntity(
         currentGear.mask, cache.ped, GetPedBoneIndex(cache.ped, 12844),
         0.0, 0.0, 0.0, 180.0, 90.0, 0.0,
         true, true, false, false, 2, true
     )
+||||||| base
+    currentGear.mask = CreateObject(maskModel, 1.0, 1.0, 1.0, true, true, false)
+    local bone2 = GetPedBoneIndex(cache.ped, 12844)
+    AttachEntityToEntity(currentGear.mask, cache.ped, bone2, 0.0, 0.0, 0.0, 180.0, 90.0, 0.0, true, true, false, false, 2, true)
+=======
+    currentGear.mask = CreateObject(maskModel, 1.0, 1.0, 1.0, true, true, false)
+    SetEntityCollision(currentGear.mask, false, false) --- Disable collision for the mask so it doesn't block bullets
+    local bone2 = GetPedBoneIndex(cache.ped, 12844)
+    AttachEntityToEntity(currentGear.mask, cache.ped, bone2, 0.0, 0.0, 0.0, 180.0, 90.0, 0.0, true, true, false, false, 2, true)
+    SetModelAsNoLongerNeeded(maskModel)
+    SetModelAsNoLongerNeeded(tankModel)
+>>>>>>> upstream
 end
 
 local function startOxygenThreads()
@@ -104,6 +118,46 @@ local function startOxygenThreads()
     end)
 end
 
+<<<<<<< fork
+||||||| base
+local function startOxygenLevelDecrementerThread()
+    CreateThread(function()
+        while currentGear.enabled do
+            if IsPedSwimmingUnderWater(cache.ped) and oxygenLevel > 0 then
+                oxygenLevel -= 1
+                if oxygenLevel % 10 == 0 and oxygenLevel ~= config.startingOxygenLevel then
+                    -- Initiate breathing suit audio
+                end
+                if oxygenLevel == 0 then
+                    disableScuba()
+                    -- Stop breathing suit audio
+                end
+            end
+            Wait(1000)
+        end
+    end)
+end
+
+=======
+local function startOxygenLevelDecrementerThread()
+    CreateThread(function()
+        while currentGear.enabled do
+            if IsPedSwimmingUnderWater(cache.ped) and oxygenLevel > 0 then
+                oxygenLevel -= config.decayRate
+                if oxygenLevel % 10 == 0 and oxygenLevel ~= config.startingOxygenLevel then
+                    -- Initiate breathing suit audio
+                end
+                if oxygenLevel == 0 then
+                    disableScuba()
+                    -- Stop breathing suit audio
+                end
+            end
+            Wait(1000)
+        end
+    end)
+end
+
+>>>>>>> upstream
 local function putOnSuit()
     if IsPedSwimming(cache.ped) or cache.vehicle then
         exports.qbx_core:Notify(locale('error.not_standing_up'), 'error')
