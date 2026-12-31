@@ -3,7 +3,7 @@ game 'gta5'
 
 description 'items to help players breathe and move underwater'
 repository 'https://github.com/Qbox-project/qbx_divegear'
-version '1.0.0'
+version '1.1.0'
 
 ox_lib 'locale'
 
@@ -14,7 +14,10 @@ shared_scripts {
 
 server_script 'server/main.lua'
 
-client_script 'client/main.lua'
+client_scripts {
+    '@qbx_core/modules/playerdata.lua',
+    'client/main.lua',
+}
 
 files {
     'config/client.lua',
